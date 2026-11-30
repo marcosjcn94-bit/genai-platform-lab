@@ -1,13 +1,13 @@
-# Instruções do projeto
+# Project instructions
 
-- Ler `PLANO.md` e os contratos relevantes antes de alterar arquivos.
-- Preservar custo incremental zero por padrão. Não executar `terraform apply`, criar recursos AWS nem ativar plano pago sem autorização explícita para a execução concreta e conferência de saldo, plano e estimativa.
-- Usar somente `us-east-2` para recursos regionais do projeto AWS. O serviço Agent Toolkit usa `us-east-1` apenas para seus próprios comandos.
-- LiteLLM/PostgreSQL são a fonte de usage/spend. Uma chave virtual por aplicação; não criar ledger paralelo nem usar `app_id` enviado pelo cliente como identidade.
-- Paralelizar apenas tarefas com arquivos independentes. O coordenador integra, valida e faz commits em série ao final de cada tarefa.
-- Criar e manter `ADR.md` e `MEMORIA.md` durante a execução; criar `README.md` apenas no final.
-- Não registrar credenciais, dados pessoais, URLs de login ou identificadores completos de conta no Git, logs ou traces.
-- As instruções deste projeto e as instruções diretas do usuário prevalecem quando entrarem em conflito com o bloco AWS abaixo.
+- Read `PLANO.md` and the relevant contracts before editing.
+- Keep incremental cost at zero by default. Terraform apply, AWS resource creation, and paid-plan activation require specific authorization and verification of the plan, remaining balance, and cost estimate.
+- Use `us-east-2` for regional resources. Agent Toolkit uses `us-east-1` for its own commands.
+- Use LiteLLM/PostgreSQL as the usage and spend source. Assign a virtual key to each application and derive identity from its server-side credential.
+- Parallelize work only across independent files. The coordinator integrates and validates each task before committing it in sequence.
+- Maintain `ADR.md` and `MEMORIA.md` during implementation. Prepare the README at delivery.
+- Keep credentials, personal data, login URLs, and full account identifiers out of Git, logs, and traces.
+- Direct user instructions and these project rules take precedence when they conflict with the AWS block below.
 
 <!-- BEGIN AWS Agent Toolkit rules -->
 # AWS Guidance for the new AWS experience

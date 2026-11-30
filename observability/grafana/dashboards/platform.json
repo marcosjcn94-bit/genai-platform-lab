@@ -11,7 +11,7 @@
   "panels": [
     {
       "id": 1,
-      "title": "Requisições / segundo",
+      "title": "Requests per second",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -32,7 +32,7 @@
     },
     {
       "id": 2,
-      "title": "Erros / segundo",
+      "title": "Errors per second",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -53,7 +53,7 @@
     },
     {
       "id": 3,
-      "title": "Latência p95 (s)",
+      "title": "p95 latency (s)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -74,7 +74,7 @@
     },
     {
       "id": 4,
-      "title": "Tokens por modelo",
+      "title": "Tokens by model",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -95,7 +95,7 @@
     },
     {
       "id": 5,
-      "title": "Respostas de fallback",
+      "title": "Fallback responses",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -116,7 +116,7 @@
     },
     {
       "id": 6,
-      "title": "Chamadas de provedor",
+      "title": "Provider calls",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",

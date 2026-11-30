@@ -186,5 +186,5 @@ if __name__ == "__main__":
         main()
     except (httpx.HTTPError, ValueError, KeyError, TypeError):
         raise SystemExit(
-            "Relatório indisponível; saída anterior não representa esta execução."
+            "Report unavailable. Any existing output is from a previous run."
         ) from None

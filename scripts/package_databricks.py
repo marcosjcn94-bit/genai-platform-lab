@@ -11,11 +11,11 @@ def main():
     cells = [
         (
             "markdown",
-            "# GenAI Platform Lab: validação Databricks\n"
-            "Notebook gerado do job canônico e fixture sintética. Não requer AWS, "
-            "segredos ou upload adicional. Execute em Free Edition.\n"
-            "A última célula cria/reutiliza o Volume `genai_platform_lab` no catálogo/schema "
-            "atual e sobrescreve somente sua pasta `fixture_daily`.",
+            "# GenAI Platform Lab Databricks validation\n"
+            "This notebook includes the canonical job and a synthetic fixture. "
+            "Run it in Free Edition with the embedded fixture.\n"
+            "The last cell creates or reuses the `genai_platform_lab` volume in the current "
+            "catalog and schema and overwrites only its `fixture_daily` folder.",
         ),
         ("code", definitions),
         (
@@ -39,7 +39,7 @@ def main():
             "assert a['status_known'] == 1 and a['errors'] == 0\n"
             "assert a['latency_mean_ms'] == 1500\n"
             "assert b['spend'] is None and b['spend_known'] == 0 and b['errors'] == 1\n"
-            "print('DATABRICKS_FIXTURE_OK: resultados iguais ao PySpark local')",
+            "print('DATABRICKS_FIXTURE_OK: results match local PySpark')",
         ),
         (
             "code",
@@ -52,7 +52,7 @@ def main():
             "first = sorted(str(r) for r in spark.read.parquet(output).collect())\n"
             "result.write.mode('overwrite').parquet(output)\n"
             "assert first == sorted(str(r) for r in spark.read.parquet(output).collect())\n"
-            "print('DATABRICKS_PARQUET_OK: reexecução idempotente')",
+            "print('DATABRICKS_PARQUET_OK: idempotent rerun')",
         ),
     ]
     notebook = {
@@ -76,7 +76,7 @@ def main():
         notebook["cells"].append(cell)
     target = Path("data/databricks_demo.ipynb")
     target.write_text(json.dumps(notebook, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print("Notebook sintético gerado; células Python compiladas; execução remota pendente.")
+    print("Generated the synthetic notebook and compiled its Python cells.")
 
 
 if __name__ == "__main__":

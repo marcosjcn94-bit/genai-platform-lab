@@ -1,48 +1,29 @@
-# Databricks Free Edition: uma única importação
+# Databricks Free Edition notebook
 
-Objetivo: executar a mesma transformação PySpark em outro ambiente e comparar
-resultados. Não conectar AWS, não informar credenciais e não mudar de plano.
+Run the same PySpark transformation in a second environment and compare the outputs. Use the Free Edition workspace and the embedded synthetic fixture.
 
-## Passo a passo
+1. Sign in to your Databricks Free Edition workspace.
+2. Open **Workspace** and choose **Import** in the destination folder menu.
+3. Select **File** and upload `data/databricks_demo.ipynb`.
+4. Open the imported notebook and select **Serverless** compute.
+5. Choose **Run all**. The notebook includes the fixture and transformation.
+6. Check for `DATABRICKS_FIXTURE_OK` and `DATABRICKS_PARQUET_OK`. Share those messages or the cell error, leaving login information private.
 
-1. Entre no workspace da sua Databricks Free Edition.
-2. Abra **Workspace**; no menu da pasta desejada, escolha **Import**.
-3. Selecione **File** e o arquivo local `data/databricks_demo.ipynb`.
-4. Abra o notebook importado e selecione o compute **Serverless** disponível.
-5. Execute **Run all**. A fixture já está no notebook; não há upload adicional,
-   configuração de caminhos ou clonagem de repositório.
-6. Confirme as mensagens `DATABRICKS_FIXTURE_OK` e `DATABRICKS_PARQUET_OK`.
-   Compartilhe somente essas mensagens ou o erro da célula, sem dados de login.
+For `app-a`, expect two requests, 30 tokens, and synthetic spend of 0.3. For `app-b`, expect one error and null spend. The last cell creates or reuses the `genai_platform_lab` volume in the current catalog and schema, and overwrites only its `fixture_daily` folder.
 
-Resultados esperados: app-a tem 2 requisições, 30 tokens e custo sintético 0,3;
-app-b preserva custo nulo e tem 1 erro. O custo da fixture é um exemplo numérico,
-não uma cobrança. A última célula cria/reutiliza o Volume `genai_platform_lab`
-no catálogo/schema atual e sobrescreve apenas sua pasta `fixture_daily`.
+If volume creation is denied, choose a catalog and schema where you can create a volume and rerun the last cell. Record a blocker if there is no writable schema or the free compute quota is exhausted.
 
-Se a criação de Volume for negada, escolha no workspace um catálogo/schema em
-que você tenha permissão de criação e repita a última célula. Se não houver
-permissão ou a cota de compute estiver esgotada, registre o bloqueio; não contrate
-recursos pagos para concluir esta demonstração.
+## Source and validation
 
-## Origem e validação
+Run `uv run python -m scripts.package_databricks` to regenerate the notebook from `data/jobs/aggregate_usage.py` and the versioned fixture. Make transformation changes in the canonical job.
 
-Gerado pelo comando `uv run python -m scripts.package_databricks` a partir de
-`data/jobs/aggregate_usage.py` e da fixture versionada. Não editar a cópia gerada
-da transformação: altere o job canônico e regenere o notebook.
-
-Células Python compiladas e transformação/fixture executadas no Spark local.
-A célula de Volume e a execução Databricks são validações remotas separadas.
-Em 2026-10-02, o usuário executou o notebook e informou:
+The Python cells compiled locally and the transformation ran in local Spark. On October 2, 2026, the user reported the following remote outcomes:
 
 ```text
-DATABRICKS_FIXTURE_OK: resultados iguais ao PySpark local
-DATABRICKS_PARQUET_OK: reexecução idempotente
+DATABRICKS_FIXTURE_OK: results match local PySpark
+DATABRICKS_PARQUET_OK: idempotent rerun
 ```
 
-Resultado remoto informado pelo usuário; o Codex não inspecionou diretamente
-o workspace. Esta validação cobre a fixture e seu Parquet, não uma integração
-AWS/Databricks nem o processamento remoto de todo o export local.
+The user reported these outcomes, and the remote workspace was outside the local validation. The result covers the embedded fixture and its Parquet output. AWS integration and remote processing of the full local export remain separate exercises.
 
-Documentação oficial:
-- [Importação de notebooks](https://docs.databricks.com/aws/en/notebooks/notebook-export-import)
-- [Limitações da Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)
+[Import notebooks](https://docs.databricks.com/aws/en/notebooks/notebook-export-import) · [Free Edition limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)

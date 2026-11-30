@@ -1,11 +1,10 @@
-# Operação local e recuperação
+# Local operation and recovery
 
-## Preparação
-No PowerShell, defina UV_PYTHON_INSTALL_DIR como .tools/python e UV_CACHE_DIR como .cache/uv. Execute uv python install 3.12, uv sync --frozen, uv run python -m scripts.init_env e docker compose up -d --build --wait --wait-timeout 300 db mock gateway api. Gere as chaves idempotentes: docker compose --profile admin run --rm admin.
-O arquivo .env é local e ignorado pelo Git. A chave master fica somente em admin e gateway.
+## Start and diagnose
 
-## Demo e diagnóstico
-Swagger em http://localhost:8000/docs. Alias local usa mock; fallback-demo falha no primário e retorna reserve. failure-demo e timeout-demo demonstram erro total e upstream lento com deadlines limitados. /health/live não consulta dependências. /health/ready verifica gateway e banco sem inferência.
+Follow the [local setup](../README.md#reproduce-the-local-demo) to start the Compose stack and initialize the application keys. The ignored `.env` file stays local. The master key belongs to the administration process and the gateway.
+
+The [API documentation](http://localhost:8000/docs) exposes the example routes. The mock-backed `local` alias succeeds. The primary fails on `fallback-demo`, and the reserve serves the response. The `failure-demo` and `timeout-demo` aliases exercise total failure and bounded upstream deadlines.
 
 ```powershell
 docker compose ps
@@ -14,26 +13,29 @@ Invoke-RestMethod http://localhost:8000/health/live
 Invoke-RestMethod http://localhost:8000/health/ready
 ```
 
-Retire segredos/dados pessoais antes de compartilhar logs. Se o Docker não responder, abra Docker Desktop e aguarde o engine Linux; preserve o banco.
+Remove credentials and personal data before sharing logs. If Docker is unavailable, start the Linux engine in Docker Desktop. Preserve the PostgreSQL volume.
 
-## Relatório
-uv run python -m scripts.report --start 2026-10-01T00:00:00Z --end 2026-10-02T00:00:00Z. Os arquivos artifacts/usage.json e .csv são reconstruíveis e ignorados pelo Git. Intervalo UTC [início,fim). Persistência de logs é assíncrona; repita intervalos fechados. Campos e custos ausentes são nulos, custo zero é a política explícita de laboratório.
+## Usage report
 
-## Observabilidade
-Execute uv run python -m scripts.prepare_observability e docker compose -f docker-compose.yml -f compose.observability.yml --profile observability up -d --build --wait --wait-timeout 300. Grafana :3000, Prometheus :9090 e Jaeger :16686 em localhost. O dashboard expõe volume, erros, p95, tokens, fallback e chamadas do gateway. Métricas do gateway/API têm labels allowlist; spans contêm modelo normalizado, status e tokens; logs omitem payload e URL.
+Run `uv run python -m scripts.report --start 2026-10-01T00:00:00Z --end 2026-10-02T00:00:00Z`, substituting the UTC bounds for your run. The end is exclusive. The JSON and CSV under `artifacts/` can be regenerated and are ignored by Git. LiteLLM persists spend asynchronously, so rerun the report after the interval closes. The report preserves missing values as null. Zero provider spend is the lab policy.
 
-## Ollama, batch e CI
-Ollama precisa servir host.docker.internal:11434 com qwen3:4b e llama3.2:3b presentes. Aliases ollama e ollama-reserve. Execução mock de carga: uv run python -m scripts.load_test --duration 60 --concurrency 4. O script grava somente agregados em artifacts/load.json.
-Batch: docker compose -f docker-compose.yml -f compose.batch.yml --profile batch run --rm batch. Validação com fixture: mesmo comando seguido do argumento /workspace/data/jobs/test_batch.py. O job grava Parquet em artifacts/daily. Para o notebook único e execução remota pendente, siga [Databricks](databricks.md).
+## Observability, Ollama, and batch
 
-## Parar, preservar e rollback
+Follow the [observability setup](../README.md#reproduce-the-local-demo) for Grafana, Prometheus, and Jaeger. The dashboard shows volume, errors, p95 latency, tokens, fallback, and gateway calls. Gateway and API metric labels are allowlisted. Spans include normalized model aliases, status, and tokens. The log filter drops payloads and URLs.
+
+For the optional `ollama` and `ollama-reserve` routes, serve `qwen3:4b` and `llama3.2:3b` at `host.docker.internal:11434`. Run `uv run python -m scripts.bench_ollama` for sequential primary calls. For deterministic mock load, run `uv run python -m scripts.load_test --duration 60 --concurrency 4`. The load script writes aggregates to `artifacts/load.json`.
+
+Run the PySpark batch with `docker compose -f docker-compose.yml -f compose.batch.yml --profile batch run --rm batch`. Append `/workspace/data/jobs/test_batch.py` to run the fixture check. The job writes Parquet to `artifacts/daily`. See the [Databricks procedure](databricks.md) for the remote notebook.
+
+## Stop and roll back
+
 ```powershell
 docker compose -f docker-compose.yml -f compose.observability.yml --profile observability down
 ```
 
-O comando preserva PostgreSQL; não use `down -v` para registros que precisa manter. Faça backup local com `pg_dump` antes de migrations/recriação. Rollback de imagem não reverte schema. A CI limpa apenas seu banco efêmero sintético.
+This command preserves PostgreSQL. The `down -v` variant removes its volume. Before a migration or data recreation, take a local `pg_dump` backup. Database schema rollback requires a separate procedure.
 
-Antes de construir uma nova API, salve a imagem saudável:
+Tag the healthy API image before building a candidate:
 
 ```powershell
 docker tag genai-platform-lab-api:latest genai-platform-lab-api:known-good
@@ -41,7 +43,7 @@ docker compose build api
 docker compose -f docker-compose.yml -f compose.observability.yml --profile observability up -d --no-deps --no-build --wait api
 ```
 
-Para retornar à imagem anterior, crie um override local ignorado pelo Git:
+To roll back, create a local ignored override:
 
 ```powershell
 @'
@@ -54,4 +56,4 @@ Invoke-RestMethod http://localhost:8000/health/live
 Invoke-RestMethod http://localhost:8000/health/ready
 ```
 
-Verifique também uma chamada autenticada e o relatório no mesmo intervalo fechado. Para restaurar a imagem atual, repita `up` sem o override. O exercício de 2026-10-02 trocou duas imagens distintas, verificou health/chat, preservou 804 registros e restaurou a imagem atual; não demonstra rollback de migrations ou AWS.
+Check an authenticated chat call and compare the report for the same closed UTC interval. To return to the current image, run `up` again without the override. The October 2, 2026 exercise switched between two images, checked health and chat, and retained 804 records. It covered local API image rollback.

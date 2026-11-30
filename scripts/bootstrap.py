@@ -51,7 +51,7 @@ def main():
     ) as client:
         for name in ["A", "B"]:
             ensure_key(client, "app-" + name.lower(), os.environ[f"APP_{name}_GATEWAY_KEY"], MODELS)
-    print("Identidades e políticas verificadas: app-a, app-b.")
+    print("Verified identities and policies for app-a and app-b.")
 
 
 if __name__ == "__main__":
@@ -59,5 +59,5 @@ if __name__ == "__main__":
         main()
     except (httpx.HTTPError, ValueError, KeyError):
         raise SystemExit(
-            "Bootstrap indisponível: confira gateway, segredos e política persistida."
+            "Bootstrap unavailable. Check the gateway, credentials, and persisted policy."
         ) from None

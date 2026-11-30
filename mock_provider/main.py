@@ -1,4 +1,4 @@
-"""Provedor determinístico, acessível somente na rede do laboratório."""
+"""Deterministic provider on the lab network."""
 
 import asyncio
 import time

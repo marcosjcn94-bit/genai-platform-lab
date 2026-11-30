@@ -1,18 +1,18 @@
 # Databricks notebook source
-# Importar este notebook e data/jobs/aggregate_usage.py no mesmo repositório.
-# Somente fixture sintética. Confirmar Free Edition/runtime/cotas antes de executar.
+# Import this notebook and data/jobs/aggregate_usage.py into the same repository.
+# Synthetic fixture only. Check Free Edition, runtime, and quotas before running.
 # COMMAND ----------
 from pathlib import Path
 import sys
 
 root = Path.cwd()
-# Ajustar para a raiz do checkout no workspace Databricks, se necessário.
+# Set the root of the checkout in the Databricks workspace if needed.
 sys.path.insert(0, str(root / "data" / "jobs"))
 from aggregate_usage import aggregate_usage, read_export
 
 # COMMAND ----------
-# Usar um Volume autorizado do Unity Catalog na Free Edition.
-# Fazer upload de data/fixtures/usage-v1.json para o caminho abaixo.
+# Use an authorized Unity Catalog volume in Free Edition.
+# Upload data/fixtures/usage-v1.json to the path below.
 dbutils.widgets.text("fixture_path", "/Volumes/workspace/default/lab/usage-v1.json")
 dbutils.widgets.text("output_path", "/Volumes/workspace/default/lab/daily")
 fixture_path = dbutils.widgets.get("fixture_path")
@@ -27,4 +27,4 @@ assert str(rows[("2026-01-01", "app-a")]["spend"]) == "0.300000000000"
 assert rows[("2026-01-01", "app-b")]["spend"] is None
 assert rows[("2026-01-01", "app-b")]["errors"] == 1
 result.write.mode("overwrite").parquet(output_path)
-print("Comparação com fixture local aprovada.")
+print("The local fixture comparison passed.")

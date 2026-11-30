@@ -1,4 +1,4 @@
-"""Cria segredos locais uma única vez, sem exibi-los."""
+"""Create local credentials once without displaying them."""
 
 import secrets
 from pathlib import Path
@@ -7,7 +7,7 @@ from pathlib import Path
 def main():
     target = Path(".env")
     if target.exists():
-        print(".env já existe; preservado.")
+        print(".env already exists and was preserved.")
         return
     names = [
         "POSTGRES_PASSWORD",
@@ -23,7 +23,7 @@ def main():
         for name in names:
             prefix = "sk-" if "KEY" in name else ""
             stream.write(f"{name}={prefix}{secrets.token_hex(24)}\n")
-    print(".env criado; valores não exibidos.")
+    print(".env created. Credential values are private.")
 
 
 if __name__ == "__main__":
